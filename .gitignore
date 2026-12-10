@@ -12,3 +12,10 @@ env/
 htmlcov/
 .env
 .DS_Store
+
+# Node.js and SQLite
+node_modules/
+coverage/
+*.db-wal
+*.db-shm
+.env.*
