@@ -238,3 +238,12 @@ This section outlines the individual contributions of each team member for Sprin
 * **Issue:** #21 - Define NFR, Quality Measures, Test Plan & Update Product Backlog
 * **Pull Request:** #29 - Sprint 2 Refined Backlog, NFR and QA Test Plan
 * **Deliverable File(s):** `CampusEvent_Sprint2_Refined_Product_Backlog.pdf`, `CampusEvent_Sprint2_NFR_Quality_QA_Test_Plan.pdf`
+## Sprint 3 – Individual Contributions
+
+### Simge Kahveci
+* **Branch:** `feature/ticketing-qr`
+* **Role:** Backend Dev (Ticketing & QR)
+* **Key Contributions & Deliverables:**
+  * Implemented event registration and unique QR ticket generation (`POST /register`) with event existence, capacity, and duplicate registration checks.
+  * Implemented QR ticket verification, single-use validation (`USED`), and attendance recording (`POST /verify`).
+  * Added database schema/logic for `registrations`, `tickets`, and `attendances` (`backend/ticketing_qr.py`).
