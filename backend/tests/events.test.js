@@ -1,10 +1,81 @@
+
+process.env.JWT_SECRET = "campusevent-automated-test-secret";
+
 const request = require("supertest");
+const jwt = require("jsonwebtoken");
 const app = require("../app");
-const express = require("express");
-const mockAuth = require("./helpers/mockAuth");
 const db = require("../database/db");
 
 describe("Event API Tests", () => {
+
+    let studentToken;
+    let organizerToken;
+    let otherOrganizerToken;
+
+    function createUser(name, email, role) {
+        const result = db.prepare(`
+            INSERT INTO users
+            (name, email, passwordHash, role, status)
+            VALUES (?, ?, ?, ?, ?)
+        `).run(
+            name,
+            email,
+            "test-password-hash",
+            role,
+            "active"
+        );
+
+        return jwt.sign(
+            {
+                userId: Number(result.lastInsertRowid),
+                role: role
+            },
+            process.env.JWT_SECRET,
+            { expiresIn: "1h" }
+        );
+    }
+
+    const validEvent = {
+        title: "Software Engineering Workshop",
+        description: "Automated test event",
+        category: "Technology",
+        location: "Campus Hall",
+        date: "2026-12-20",
+        time: "10:00",
+        endTime: "12:00",
+        capacity: 50
+    };
+
+    beforeAll(() => {
+        studentToken = createUser(
+            "Test Student",
+            "student@example.com",
+            "student"
+        );
+
+        organizerToken = createUser(
+            "Test Organizer",
+            "organizer@example.com",
+            "club_representative"
+        );
+
+        otherOrganizerToken = createUser(
+            "Other Organizer",
+            "other@example.com",
+            "club_representative"
+        );
+    });
+
+    async function createEvent() {
+        const response = await request(app)
+            .post("/api/v1/events")
+            .set("Authorization", `Bearer ${organizerToken}`)
+            .send(validEvent);
+
+        expect(response.statusCode).toBe(201);
+
+        return response.body;
+    }
 
     test("GET / should return status 200", async () => {
         const response = await request(app).get("/");
@@ -33,97 +104,37 @@ describe("Event API Tests", () => {
 
         expect(response.statusCode).toBe(404);
     });
+
     test("Unauthorized user should return 401", async () => {
         const response = await request(app)
             .post("/api/v1/events")
-            .send({
-                name: "Test Event",
-                description: "Test Description",
-                category: "Technology",
-                location: "Campus Hall",
-                date: "2026-12-20",
-                startTime: "10:00",
-                endTime: "12:00",
-                capacity: 50
-            });
+            .send(validEvent);
 
         expect(response.statusCode).toBe(401);
     });
+
     test("Student should return 403", async () => {
-
-        const testApp = express();
-
-        testApp.use(mockAuth({
-            userId: 1,
-            role: "student"
-        }));
-
-        testApp.use(app);
-
-        const response = await request(testApp)
+        const response = await request(app)
             .post("/api/v1/events")
-            .send({
-                name: "Student Event",
-                description: "Test Description",
-                category: "Technology",
-                location: "Campus Hall",
-                date: "2026-12-20",
-                startTime: "10:00",
-                endTime: "12:00",
-                capacity: 50
-            });
+            .set("Authorization", `Bearer ${studentToken}`)
+            .send(validEvent);
 
         expect(response.statusCode).toBe(403);
     });
+
     test("Club representative should create an event", async () => {
+        const event = await createEvent();
 
-        const result = db.prepare(`
-            INSERT INTO users
-            (name, email, passwordHash, role, status)
-            VALUES (?, ?, ?, ?, ?)
-        `).run(
-            "Test Organizer",
-            "organizer@example.com",
-            "test-password-hash",
-            "club_representative",
-            "active"
-        );
+        expect(event.title).toBe(validEvent.title);
 
-        const testApp = express();
+        const savedEvent = db.prepare(`
+            SELECT capacity FROM events
+            WHERE eventId = ?
+        `).get(event.id);
 
-        testApp.use(mockAuth({
-            userId: Number(result.lastInsertRowid),
-            role: "club_representative"
-        }));
-
-        testApp.use(app);
-
-        const response = await request(testApp)
-            .post("/api/v1/events")
-            .send({
-                title: "Software Engineering Workshop",
-                description: "Automated test event",
-                category: "Technology",
-                location: "Campus Hall",
-                date: "2026-12-20",
-                time: "10:00",
-                endTime: "12:00",
-                capacity: 50
-            });
-
-        expect(response.statusCode).toBe(201);
-
-expect(response.body.title).toBe(
-    "Software Engineering Workshop"
-);
-
-const savedEvent = db.prepare(`
-    SELECT capacity FROM events
-    WHERE eventId = ?
-`).get(response.body.id);
-
-expect(savedEvent.capacity).toBe(50);
+        expect(savedEvent.capacity).toBe(50);
     });
+
     test.each([
         ["Invalid capacity", { capacity: -10 }],
         ["Missing title", { title: "" }],
@@ -131,44 +142,19 @@ expect(savedEvent.capacity).toBe(50);
         ["Invalid time range", { endTime: "09:00" }]
     ])("%s should return 400", async (title, invalidData) => {
 
-        const result = db.prepare(`
-            INSERT INTO users
-            (name, email, passwordHash, role, status)
-            VALUES (?, ?, ?, ?, ?)
-        `).run(
-            "Validation Organizer",
-            `validation-${title.replaceAll(" ", "-")}@example.com`,
-            "test-password-hash",
-            "club_representative",
-            "active"
-        );
-
-        const testApp = express();
-
-        testApp.use(mockAuth({
-            userId: Number(result.lastInsertRowid),
-            role: "club_representative"
-        }));
-
-        testApp.use(app);
-
-        const response = await request(testApp)
+        const response = await request(app)
             .post("/api/v1/events")
+            .set("Authorization", `Bearer ${organizerToken}`)
             .send({
-                name: "Validation Event",
-                description: "Test Description",
-                category: "Technology",
-                location: "Campus Hall",
-                date: "2026-12-20",
-                startTime: "10:00",
-                endTime: "12:00",
-                capacity: 50,
+                ...validEvent,
                 ...invalidData
             });
 
         expect(response.statusCode).toBe(400);
     });
+
     test("Search should return matching events", async () => {
+        await createEvent();
 
         const response = await request(app)
             .get("/api/v1/events")
@@ -177,13 +163,11 @@ expect(savedEvent.capacity).toBe(50);
         expect(response.statusCode).toBe(200);
         expect(response.body.length).toBeGreaterThan(0);
 
-        expect(response.body[0].title).toContain(
-    "Software Engineering"
-);
+        expect(response.body[0].title)
+            .toContain("Software Engineering");
     });
 
     test("Search should return an empty array", async () => {
-
         const response = await request(app)
             .get("/api/v1/events")
             .query({ search: "NonexistentXYZ123" });
@@ -193,18 +177,85 @@ expect(savedEvent.capacity).toBe(50);
     });
 
     test("Existing event should return 200", async () => {
-
-        const event = db.prepare(
-            "SELECT * FROM events LIMIT 1"
-        ).get();
-
-        expect(event).toBeDefined();
+        const event = await createEvent();
 
         const response = await request(app)
-            .get(`/api/v1/events/${event.eventId}`);
+            .get(`/api/v1/events/${event.id}`);
 
         expect(response.statusCode).toBe(200);
-        expect(response.body.id).toBe(event.eventId);
-expect(response.body.title).toBe(event.name);
+        expect(response.body.id).toBe(event.id);
+        expect(response.body.title).toBe(event.title);
+    });
+
+    test("Invalid token should return 403", async () => {
+        const response = await request(app)
+            .post("/api/v1/events")
+            .set("Authorization", "Bearer invalid-token")
+            .send(validEvent);
+
+        expect(response.statusCode).toBe(403);
+    });
+
+    test("Organizer should update own event", async () => {
+        const event = await createEvent();
+
+        const response = await request(app)
+            .put(`/api/v1/events/${event.id}`)
+            .set("Authorization", `Bearer ${organizerToken}`)
+            .send({
+                ...validEvent,
+                title: "Updated Workshop"
+            });
+
+        expect(response.statusCode).toBe(200);
+        expect(response.body.title).toBe("Updated Workshop");
+
+        const savedEvent = db.prepare(`
+            SELECT name FROM events
+            WHERE eventId = ?
+        `).get(event.id);
+
+        expect(savedEvent.name).toBe("Updated Workshop");
+    });
+
+    test("Organizer cannot update another organizer's event", async () => {
+        const event = await createEvent();
+
+        const response = await request(app)
+            .put(`/api/v1/events/${event.id}`)
+            .set("Authorization", `Bearer ${otherOrganizerToken}`)
+            .send(validEvent);
+
+        expect(response.statusCode).toBe(403);
+    });
+
+    test("Student cannot update an event", async () => {
+        const event = await createEvent();
+
+        const response = await request(app)
+            .put(`/api/v1/events/${event.id}`)
+            .set("Authorization", `Bearer ${studentToken}`)
+            .send(validEvent);
+
+        expect(response.statusCode).toBe(403);
+    });
+
+    test("Updating without a token should return 401", async () => {
+        const event = await createEvent();
+
+        const response = await request(app)
+            .put(`/api/v1/events/${event.id}`)
+            .send(validEvent);
+
+        expect(response.statusCode).toBe(401);
+    });
+
+    test("Updating nonexistent event should return 404", async () => {
+        const response = await request(app)
+            .put("/api/v1/events/999999")
+            .set("Authorization", `Bearer ${organizerToken}`)
+            .send(validEvent);
+
+        expect(response.statusCode).toBe(404);
     });
 });

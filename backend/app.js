@@ -1,5 +1,8 @@
 const express = require("express");
+
 const eventRoutes = require("./routes/events");
+const authRoutes = require("./routes/auth");
+const userRoutes = require("./routes/users");
 
 const app = express();
 
@@ -10,5 +13,7 @@ app.get("/", (req, res) => {
 });
 
 app.use("/api/v1/events", eventRoutes);
+app.use("/api/v1/auth", authRoutes);
+app.use("/api/v1/users", userRoutes);
 
 module.exports = app;

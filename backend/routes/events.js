@@ -2,6 +2,7 @@
 const express = require("express");
 const db = require("../database/db");
 const requireEventOrganizer = require("../middleware/authorization");
+const authenticateToken = require("../middleware/authentication");
 
 const router = express.Router();
 const eventFields = `
@@ -79,7 +80,7 @@ router.get("/:eventId", (req, res) => {
 
 
 
-router.post("/", requireEventOrganizer, (req, res) => {
+router.post("/", authenticateToken, requireEventOrganizer, (req, res) => {
 
     const organizerId = req.user.userId;
 
@@ -208,7 +209,7 @@ const {
 res.status(201).json(newEvent);
 
 });
-router.put("/:eventId", requireEventOrganizer, (req, res) => {
+router.put("/:eventId", authenticateToken, requireEventOrganizer, (req, res) => {
 
     const eventId = Number(req.params.eventId);
     const organizerId = req.user.userId;
