@@ -4,9 +4,11 @@
   "description": "CampusEvent Backend API",
   "main": "server.js",
   "scripts": {
-    "test": "jest --runInBand --passWithNoTests",
+    "test": "jest --runInBand",
     "start": "node --env-file-if-exists=.env server.js"
   },
+  "keywords": [],
+  "author": "",
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
