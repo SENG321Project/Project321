@@ -12,6 +12,10 @@ app.get("/", (req, res) => {
     res.send("CampusEvent API is running!");
 });
 
+app.get("/health", (req, res) => {
+    res.status(200).json({ status: "ok" });
+});
+
 app.use("/api/v1/events", eventRoutes);
 app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/users", userRoutes);

@@ -1,1 +1,0 @@
-# CampusEvent backend package
