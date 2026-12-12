@@ -8,13 +8,12 @@ function requireEventOrganizer(req, res, next) {
     }
 
     const allowedRoles = [
-        "organizer",
         "club_representative"
     ];
 
     if (!allowedRoles.includes(req.user.role)) {
         return res.status(403).json({
-            message: "You are not authorized to create events."
+            message: "You are not authorized to manage events."
         });
     }
 

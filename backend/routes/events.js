@@ -173,7 +173,7 @@ const {
     
 
     if (organizer.status !== "active" ||
-        !["club_representative", "organizer"].includes(organizer.role)) {
+    organizer.role !== "club_representative") {
 
         return res.status(403).json({
             message: "Organizer is not eligible to create events."
