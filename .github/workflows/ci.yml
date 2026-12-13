@@ -1,10 +1,10 @@
-name: Sprint 2 Repository & Deliverables CI
+name: CampusEvent CI
 
 on:
-  pull_request:
-    branches: [ develop, main ]
   push:
-    branches: [ develop, main ]
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
 
 jobs:
   validate-deliverables:
@@ -13,12 +13,28 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Verify existing core files
+      - name: Validate project files
         run: |
           test -f CONTRIBUTIONS.md
           test -f openapi.yaml
-          test -f git-flow-setup
+          test -d backend
 
-      - name: Check for empty Markdown or PDF deliverables
-        run: |
-          find . -maxdepth 2 \( -name "*.md" -o -name "*.pdf" \) -size 0 | grep . && exit 1 || echo "All deliverables are non-empty and valid."
+  backend-tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./backend
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Run backend tests with >= 50% coverage
+        run: npm test -- --coverage --coverageThreshold='{"global":{"lines":50}}'
