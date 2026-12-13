@@ -272,7 +272,7 @@ This section details the individual contributions of each team member for Sprint
   - **Issue:** Configure GitHub Actions CI pipeline (>=50% coverage) & deploy app
   - **Pull Request:** #45 – CI Pipeline Pull Request (`https://github.com/SENG321Project/Project321/pull/45`)
   - **GitHub Actions CI Results:** `https://github.com/SENG321Project/Project321/actions/runs/49016157012`
-  - **Deployed Live Backend (Render):** `https://dashboard.render.com/web/srv-dcf70futlv9c73cjk45g/deploys/dep-dcf70g6tlv9c73cjk4vg?r=2026-12-13%4010%3A14%3A28%7E2026-12-13%4010%3A17%3A13`
+  - **Deployed Live Backend (Render):** `https://project321-1.onrender.com`
   - **Deliverable File(s):** `.github/workflows/ci.yml`, Live Render Deployment
 
 ### 6. Umut Sanem Akbayır
