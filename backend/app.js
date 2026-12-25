@@ -13,7 +13,7 @@ try {
 } catch (_) {
   // CI test ortaminda paket yoksa patlamasin
 }
-
+const app = express();
 app.use(express.json());
 
 app.get("/", (req, res) => {
