@@ -2,9 +2,9 @@
 const request = require("supertest");
 
 jest.mock("../database/db", () => ({
-    prepare: jest.fn()
+    prepare: jest.fn(),
+    exec: jest.fn()
 }));
-
 jest.mock("qrcode", () => ({
     toBuffer: jest.fn().mockResolvedValue(
         Buffer.from("test-qr")
@@ -40,8 +40,8 @@ const runResult = (id) => ({
 
 beforeEach(() => {
     db.prepare.mockReset();
+    db.exec.mockReset();
 });
-
 describe("Registration and Ticket Generation", () => {
 
     test("Missing event ID returns 400", async () => {
