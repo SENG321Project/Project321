@@ -87,6 +87,14 @@ router.post("/verify", authenticateToken, (req, res) => {
       return res.status(400).json({ message: "Inactive registration." });
     }
 
+    const event = db.prepare("SELECT * FROM events WHERE eventId = ?").get(reg.eventId);
+    if (!event) {
+      return res.status(404).json({ message: "Event not found." });
+    }
+    if (req.user.role !== "administrator" && event.organizerId !== req.user.userId) {
+      return res.status(403).json({ message: "You are not authorized to verify tickets for this event." });
+    }
+
     db.exec("BEGIN IMMEDIATE");
     try {
       const updated = db
