@@ -18,28 +18,38 @@ router.post("/register", authenticateToken, async (req, res) => {
     : Number(req.body.studentId ?? req.body.student_id ?? req.user.userId);
 
   try {
-    const event = db.prepare("SELECT * FROM events WHERE eventId = ?").get(eventId);
-    if (!event) return res.status(404).json({ message: "Event not found." });
-    if (event.status !== "open") return res.status(400).json({ message: "Event is not open." });
-
-    const countRow = db
-      .prepare("SELECT COUNT(*) AS cnt FROM registrations WHERE eventId = ? AND status = 'confirmed'")
-      .get(eventId);
-    if (countRow && countRow.cnt >= event.capacity) {
-      return res.status(409).json({ message: "Event capacity is full." });
-    }
-
-    const duplicate = db
-      .prepare("SELECT registrationId FROM registrations WHERE studentId = ? AND eventId = ? AND status = 'confirmed'")
-      .get(targetStudentId, eventId);
-    if (duplicate) return res.status(409).json({ message: "Duplicate registration." });
-
     const qrToken = crypto.randomUUID();
     const qrBuffer = await QRCode.toBuffer(qrToken);
     const qrImageBase64 = qrBuffer.toString("base64");
 
     db.exec("BEGIN IMMEDIATE");
     try {
+      const event = db.prepare("SELECT * FROM events WHERE eventId = ?").get(eventId);
+      if (!event) {
+        db.exec("ROLLBACK");
+        return res.status(404).json({ message: "Event not found." });
+      }
+      if (event.status !== "open") {
+        db.exec("ROLLBACK");
+        return res.status(400).json({ message: "Event is not open." });
+      }
+
+      const countRow = db
+        .prepare("SELECT COUNT(*) AS cnt FROM registrations WHERE eventId = ? AND status = 'confirmed'")
+        .get(eventId);
+      if (countRow && countRow.cnt >= event.capacity) {
+        db.exec("ROLLBACK");
+        return res.status(409).json({ message: "Event capacity is full." });
+      }
+
+      const duplicate = db
+        .prepare("SELECT registrationId FROM registrations WHERE studentId = ? AND eventId = ? AND status = 'confirmed'")
+        .get(targetStudentId, eventId);
+      if (duplicate) {
+        db.exec("ROLLBACK");
+        return res.status(409).json({ message: "Duplicate registration." });
+      }
+
       const reg = db
         .prepare("INSERT INTO registrations (studentId, eventId, status) VALUES (?, ?, 'confirmed')")
         .run(targetStudentId, eventId);
