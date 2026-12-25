@@ -170,7 +170,26 @@ describe("Event Registration Tests", () => {
 
         expect(second.statusCode).toBe(409);
     });
+    test("Concurrent registrations for capacity 1 should return one 201 and one 409", async () => {
+        db.prepare(`
+            UPDATE events SET capacity = 1
+            WHERE eventId = ?
+        `).run(eventId);
 
+        const [first, second] = await Promise.all([
+            registerTicket(studentToken),
+            registerTicket(secondStudentToken)
+        ]);
+
+        const statuses = [first.statusCode, second.statusCode].sort((a, b) => a - b);
+        expect(statuses).toEqual([201, 409]);
+
+        const countRow = db.prepare(`
+            SELECT COUNT(*) AS cnt FROM registrations
+            WHERE eventId = ? AND status = 'confirmed'
+        `).get(eventId);
+        expect(countRow.cnt).toBe(1);
+    });
     test("Duplicate registration should return 409", async () => {
         const first = await registerTicket();
         expect(first.statusCode).toBe(201);
