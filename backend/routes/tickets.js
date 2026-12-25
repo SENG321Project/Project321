@@ -22,18 +22,21 @@ router.post("/register", authenticateToken, async (req, res) => {
     if (!event) return res.status(404).json({ message: "Event not found." });
     if (event.status !== "open") return res.status(400).json({ message: "Event is not open." });
 
+    const countRow = db
+      .prepare("SELECT COUNT(*) AS cnt FROM registrations WHERE eventId = ? AND status = 'confirmed'")
+      .get(eventId);
+    if (countRow && countRow.cnt >= event.capacity) {
+      return res.status(409).json({ message: "Event capacity is full." });
+    }
+
     const duplicate = db
-      .prepare("SELECT registrationId FROM registrations WHERE studentId = ? AND eventId = ?")
+      .prepare("SELECT registrationId FROM registrations WHERE studentId = ? AND eventId = ? AND status = 'confirmed'")
       .get(targetStudentId, eventId);
     if (duplicate) return res.status(409).json({ message: "Duplicate registration." });
 
-    const count = db
-      .prepare("SELECT COUNT(*) AS count FROM registrations WHERE eventId = ? AND status = 'confirmed'")
-      .get(eventId).count;
-    if (count >= event.capacity) return res.status(409).json({ message: "Event capacity is full." });
-
     const qrToken = crypto.randomUUID();
-    const qrImageBase64 = await QRCode.toDataURL(qrToken);
+    const qrBuffer = await QRCode.toBuffer(qrToken);
+    const qrImageBase64 = qrBuffer.toString("base64");
 
     db.exec("BEGIN IMMEDIATE");
     try {
@@ -46,6 +49,7 @@ router.post("/register", authenticateToken, async (req, res) => {
       db.exec("COMMIT");
 
       return res.status(201).json({
+        message: "Registration successful and QR ticket generated.",
         registrationId: Number(reg.lastInsertRowid),
         ticketId: Number(ticket.lastInsertRowid),
         qrToken,
@@ -57,6 +61,9 @@ router.post("/register", authenticateToken, async (req, res) => {
       throw err;
     }
   } catch (err) {
+    if (err.message && err.message.includes("UNIQUE constraint failed")) {
+      return res.status(409).json({ message: "Duplicate registration or ticket conflict." });
+    }
     return res.status(500).json({ message: "Ticket registration failed." });
   }
 });
@@ -72,6 +79,7 @@ router.post("/verify", authenticateToken, (req, res) => {
   try {
     const ticket = db.prepare("SELECT * FROM tickets WHERE qrToken = ?").get(qrToken);
     if (!ticket) return res.status(404).json({ message: "Unknown QR token." });
+    if (ticket.status === "invalid") return res.status(400).json({ message: "Ticket has been cancelled." });
     if (ticket.status === "used") return res.status(409).json({ message: "Ticket already used." });
 
     const reg = db.prepare("SELECT * FROM registrations WHERE registrationId = ?").get(ticket.registrationId);
@@ -96,6 +104,7 @@ router.post("/verify", authenticateToken, (req, res) => {
 
       return res.status(200).json({
         valid: true,
+        message: "Ticket verified and attendance recorded.",
         attendanceId: Number(attendance.lastInsertRowid),
         eventId: reg.eventId,
         studentId: reg.studentId,
@@ -106,6 +115,9 @@ router.post("/verify", authenticateToken, (req, res) => {
       throw err;
     }
   } catch (err) {
+    if (err.message && err.message.includes("UNIQUE constraint failed")) {
+      return res.status(409).json({ message: "Attendance already recorded for this ticket." });
+    }
     return res.status(500).json({ message: "Ticket verification failed." });
   }
 });
