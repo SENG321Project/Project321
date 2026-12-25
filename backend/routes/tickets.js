@@ -86,7 +86,16 @@ router.post("/verify", authenticateToken, (req, res) => {
     if (!reg || reg.status !== "confirmed") {
       return res.status(400).json({ message: "Inactive registration." });
     }
+const event = db.prepare("SELECT * FROM events WHERE eventId = ?").get(reg.eventId);
+if (!event) {
+  return res.status(404).json({ message: "Event not found." });
+}
 
+const isAdmin = req.user.role === "administrator";
+const ownsEvent = event.organizerId === req.user.userId;
+if (!isAdmin && !ownsEvent) {
+  return res.status(403).json({ message: "You do not own this event." });
+}
     db.exec("BEGIN IMMEDIATE");
     try {
       const updated = db
