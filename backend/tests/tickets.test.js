@@ -318,6 +318,35 @@ describe("Ticket Verification Tests", () => {
         expect(attendance.eventId).toBe(eventId);
         expect(attendance.verifyingOrganizerId).toBe(organizerId);
     });
+
+    test("Another organizer should not be authorized to verify tickets for this event", async () => {
+        const otherOrganizerId = createUser(
+            "Other Organizer",
+            "other.organizer@example.com",
+            "organizer"
+        );
+        const otherOrganizerToken = createToken(otherOrganizerId, "organizer");
+
+        const registration = await registerTicket();
+        expect(registration.statusCode).toBe(201);
+
+        const res = await verifyTicket(
+            registration.body.qrToken,
+            otherOrganizerToken
+        );
+
+        expect(res.statusCode).toBe(403);
+
+        const ticket = db.prepare(`
+            SELECT status FROM tickets WHERE ticketId = ?
+        `).get(registration.body.ticketId);
+        expect(ticket.status).toBe("valid");
+
+        const attendance = db.prepare(`
+            SELECT * FROM attendance WHERE ticketId = ?
+        `).get(registration.body.ticketId);
+        expect(attendance).toBeUndefined();
+    });
 });
 
 afterAll(() => {
