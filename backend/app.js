@@ -5,7 +5,6 @@ const userRoutes = require("./routes/users");
 const eventRoutes = require("./routes/events");
 const ticketRoutes = require("./routes/tickets");
 const path = require("path");
-const path = require("path");
 let swaggerUi = null;
 let YAML = null;
 try {
