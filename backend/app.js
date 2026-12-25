@@ -4,7 +4,9 @@ const authRoutes = require("./routes/auth");
 const userRoutes = require("./routes/users");
 const eventRoutes = require("./routes/events");
 const ticketRoutes = require("./routes/tickets");
-
+const path = require("path");
+const swaggerUi = require("swagger-ui-express");
+const YAML = require("yamljs");
 const app = express();
 
 app.use(express.json());
@@ -21,5 +23,6 @@ app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/users", userRoutes);
 app.use("/api/v1/events", eventRoutes);
 app.use("/api/v1/tickets", ticketRoutes);
-
+const swaggerDocument = YAML.load(path.join(__dirname, "..", "openapi.yaml"));
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 module.exports = app;
