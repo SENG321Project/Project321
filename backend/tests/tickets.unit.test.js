@@ -1,10 +1,10 @@
-﻿const express = require("express");
+const express = require("express");
 const request = require("supertest");
 
 jest.mock("../database/db", () => ({
-    prepare: jest.fn()
+    prepare: jest.fn(),
+    exec: jest.fn()
 }));
-
 jest.mock("qrcode", () => ({
     toBuffer: jest.fn().mockResolvedValue(
         Buffer.from("test-qr")
@@ -40,8 +40,8 @@ const runResult = (id) => ({
 
 beforeEach(() => {
     db.prepare.mockReset();
+    db.exec.mockReset();
 });
-
 describe("Registration and Ticket Generation", () => {
 
     test("Missing event ID returns 400", async () => {
@@ -203,6 +203,10 @@ describe("QR Ticket Verification", () => {
                 eventId: 1,
                 studentId: 3,
                 status: "confirmed"
+            }))
+            .mockReturnValueOnce(getResult({
+                eventId: 1,
+                organizerId: 1
             }))
             .mockReturnValueOnce(runResult(2))
             .mockReturnValueOnce(runResult(5));

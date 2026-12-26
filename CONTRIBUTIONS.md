@@ -290,3 +290,100 @@ This section details the individual contributions of each team member for Sprint
   - **Issue:** #41 – Automated Unit Tests and Code Coverage
   - **Pull Request:** #49 – Sprint 3 - Automated Tests and Code Coverage
   - **Deliverable File(s):** `backend/tests/*`, `CampusEvent_Sprint3_Test_Coverage_Report.pdf`
+
+---
+
+## Sprint 4 – Individual Contributions
+
+This section details the individual contributions of each team member for Sprint 4 (Final Release, Dockerization, Static Analysis, E2E Testing, Minimal Web UI & Submission Package) of the CampusEvent software engineering project, maintaining full traceability across issues, branches, pull requests, automated checks, and final deliverables.
+
+### 1. Fırat Haki Beyhansoy
+- **Student ID:** 240201062
+- **GitHub Username:** @firathaki55
+- **Project Role:** Scrum Master & Release / Integration Lead
+- **Key Contributions & Responsibilities:**
+  - Managed the Sprint 4 GitHub Kanban board, Issue tracking, and Pull Request workflow in `SENG321Project/Project321`, enforcing Git-Flow repository history preservation (merge commits only; no squash merges and no force pushes).
+  - Tracked and coordinated cross-team Sprint 4 Pull Requests and Issues, including closing Issue #56 (Automated Integration/E2E Tests & Final Test Report), handling review requests on PR #59 and PR #62, and aligning final deliverables across PRs #58, #59, #61, #62, #63, #66, #67, and #68.
+  - Implemented a minimal, dependency-free static web interface served by Express at `/ui` (`backend/public/index.html`, `backend/public/styles.css`, `backend/public/app.js`, and static serving in `backend/app.js`), connected via relative API paths to `/health` and `/api/v1/*` endpoints (registration/login/profile, event listing/search/create/edit, ticket registration with QR display, and QR verification) without modifying `package.json`, `Dockerfile`, `.dockerignore`, or `docker-compose.yml`, while preserving `GET /`, `GET /health`, and `/api-docs`.
+  - Resolved SonarQube Cloud Quality Gate findings on PR #69 (adding accessible heading text in `backend/public/index.html` and handling promises properly in `backend/public/app.js`) prior to merging into `develop`.
+  - Prepared and consolidated the final master `CONTRIBUTIONS.md` across Sprints 1–4 and the root `README.md`, and coordinated final release closeout (`develop` -> `main` merge commit, `v4.0.0` release/tag, clean-clone Docker verification, demo rehearsal, and final submission packaging).
+- **Traceability & Verification Links:**
+  - **Branch:** `feature/minimal-web-ui`, `feature/final-submission-readme`
+  - **Issue:** Closed #56 – Automated Integration/E2E Tests & Final Test Report; Sprint 4 coordination & minimal web UI tracking
+  - **Pull Request(s):** #69 (`feature/minimal-web-ui` – merged into `develop`); reviewed/coordinated PRs #59, #61, #62, #63, #66, #67, and #68
+  - **Deliverable File(s):** `backend/public/index.html`, `backend/public/styles.css`, `backend/public/app.js`, `backend/app.js`, `README.md`, `CONTRIBUTIONS.md`, `v4.0.0` Release
+
+### 2. Melisa Dalkıran
+- **Student ID:** 230205028
+- **GitHub Username:** @melisadlk
+- **Project Role:** Product Owner
+- **Key Contributions & Responsibilities:**
+  - Reviewed and finalized the product scope and requirements based on the previously defined MVP and SRS, covering FR-01 through FR-36 across Account and access (FR-01–05), Event discovery (FR-06–10), Event management (FR-11–16), Registration and tickets (FR-17–25), Verification and attendance (FR-26–31), and Administration (FR-32–36), while confirming out-of-scope exclusions (online payments, live streaming, external ticket marketplaces, advanced AI recommendations, social media integration, and native mobile applications).
+  - Confirmed core product priorities, target users, expected functionality, and product acceptance criteria for the final release.
+  - Maintained alignment with her prior technical baseline from earlier sprints (user registration/login, password hashing, JWT authentication middleware, and protected user profile endpoint).
+  - Documented team members' individual responsibilities and completed contributions, reviewed the final submission requirements, and coordinated collection of relevant deliverables.
+  - Reviewed the team's reported final deliverables (working product, integration/E2E testing, Docker configuration, SonarQube analysis, technical documentation, and release preparation) and prepared the product introduction and demonstration plan for the final presentation.
+- **Traceability & Verification Links:**
+  - **Pull Request(s):** #66 (`CampusEvent_Product_Scope.pdf`), #67 (`CampusEvent_Final_Team_Responsibilities.pdf`)
+  - **Deliverable File(s):** `CampusEvent_Product_Scope.pdf`, `CampusEvent_Final_Team_Responsibilities.pdf`
+
+### 3. Simge Kahveci
+- **Student ID:** 230204030
+- **GitHub Username:** @SimgeKahveci
+- **Project Role:** Implementation & Integration Engineer
+- **Key Contributions & Responsibilities:**
+  - Integrated Swagger UI (`/api-docs`) in `backend/app.js` using `openapi.yaml` (with `fs.existsSync` guard) for live API documentation and demo readiness.
+  - Hardened `backend/routes/tickets.js` with atomic SQLite transactions (`BEGIN IMMEDIATE`), role checks, capacity and duplicate `409` enforcement, and double-use prevention on `POST /verify`.
+  - Fixed the QR verification authorization gap by adding event ownership validation (`403 Forbidden` for non-owner organizers, with `administrator` exemption) and corresponding test coverage in `backend/tests/tickets.test.js`.
+  - Fixed the overbooking race condition on ticket registration.
+  - Delivered all final implementation and bug-fix changes via Git-Flow branches and Pull Requests, all passing CI and merged into `develop`.
+- **Traceability & Verification Links:**
+  - **Branch:** `feature/final-ui-and-fixes`, `fix/ticket-verify-ownership`, `fix/ticket-register-race-condition`
+  - **Pull Request(s):** #58 (`feature/final-ui-and-fixes`), #61 (`fix/ticket-verify-ownership`), #62 (`fix/ticket-register-race-condition`) – all merged into `develop`
+  - **Deliverable File(s):** `backend/app.js`, `backend/routes/tickets.js`, `backend/tests/tickets.test.js`, `openapi.yaml`
+
+### 4. Elif Uyanık
+- **Student ID:** 240201302
+- **GitHub Username:** @elifuyanik06
+- **Project Role:** Software Architect
+- **Key Contributions & Responsibilities:**
+  - Prepared final C4 Level 1 (System Context), Level 2 (Container), and Level 3 (Component) diagrams, along with UML use case, class, and sequence diagrams.
+  - Documented the final system architecture, database relationships, backend components, REST API structure, Docker deployment architecture, and CI/CD workflow.
+  - Validated database initialization, foreign key constraints, SQLite data persistence, Docker deployment, and container restart persistence.
+  - Reviewed architectural consistency with system requirements, implemented API endpoints, event registration, QR ticket verification, event ownership, and capacity control mechanisms.
+  - Independently executed and verified 122 backend tests and 10 Docker end-to-end tests, achieving 132 successful tests with zero failures, and compiled the final architecture documentation for submission.
+- **Traceability & Verification Links:**
+  - **Branch:** `feature/final-architecture-docs`
+  - **Issue:** #53 – Docker DB Persistence Check & Final Architecture Diagrams
+  - **Pull Request:** #68 – Sprint 4 – Final Architecture Diagrams and Technical Documentation
+  - **Deliverable File(s):** `CampusEvent_Final_Architecture_Diagrams.pdf`
+
+### 5. Rumeysa Kurucan
+- **Student ID:** 230205062
+- **GitHub Username:** @RumeysaKrcn
+- **Project Role:** DevOps & CI/CD Engineer
+- **Key Contributions & Responsibilities:**
+  - Added `Dockerfile`, `docker-compose.yml`, and `.dockerignore` configuration for `campusevent-backend` with SQLite volume persistence and `JWT_SECRET` environment support; verified local build and startup via `docker compose up --build` and cleanup with `docker compose down` (preserving the SQLite volume).
+  - Performed local HTTP smoke checks on port 3000 (`GET /health` returned `200 OK` with `{"status":"ok"}`, `POST /api/v1/tickets/register` enforced authentication with `401 Unauthorized`, and `GET /api/v1/tickets/verify` returned `404 Not Found`, logged as a follow-up item).
+  - Maintained and verified the GitHub Actions pipeline (`.github/workflows/ci.yml`) and documented the Render deployment (`Project321-1` on `https://project321-1.onrender.com`), including a final post-merge verification check.
+  - Configured SonarQube analysis (`sonar-project.properties`), reconciled coverage outputs (`coverage/lcov.info`), compiled DevOps and SonarQube technical debt reports, and prepared Docker/environment/volume run instructions for `README.md`.
+- **Traceability & Verification Links:**
+  - **Pull Request:** #59 – Docker and SonarQube setup
+  - **Deployed Live Backend (Render):** `https://project321-1.onrender.com`
+  - **Deliverable File(s):** `Dockerfile`, `docker-compose.yml`, `.dockerignore`, `.github/workflows/ci.yml`, `sonar-project.properties`, `CampusEvent_Sprint4_DevOps_Report.pdf`, `CampusEvent_SonarQube_Technical_Debt_Report.pdf`
+
+### 6. Umut Sanem Akbayır
+- **Student ID:** 230201061
+- **GitHub Username:** @akbayirsanem21-sys
+- **Project Role:** QA & Test Automation Engineer
+- **Key Contributions & Responsibilities:**
+  - Implemented automated integration and Docker-based end-to-end tests using Jest and Supertest validating the full workflow from registration and login to event creation, QR ticket generation, verification, and attendance tracking.
+  - Tested duplicate registrations, duplicate QR scans, unauthorized access, and event capacity restrictions.
+  - Identified and reported two bugs involving unauthorized organizer QR verification and concurrent registration beyond event capacity, and verified both bug fixes through regression testing.
+  - Validated 122 local tests and 10 Docker E2E tests (132/132 passed across separate test runs), achieving **90.90%** statement coverage, **81.90%** branch coverage, **100%** function coverage, and **90.76%** line coverage.
+  - Generated the LCOV coverage file for SonarQube analysis and prepared the final test report documenting scenarios, results, coverage metrics, defects, and regression testing.
+- **Traceability & Verification Links:**
+  - **Branch:** `feature/e2e-integration-tests`
+  - **Issue:** #56 – Automated Integration/E2E Tests & Final Test Report
+  - **Pull Request:** #63 – Sprint 4 - Integration/E2E Tests and Final Test Report
+  - **Deliverable File(s):** `backend/tests/e2e.test.js`, `backend/tests/e2e.docker.test.js`, `CampusEvent_Final_Test_Report.pdf`

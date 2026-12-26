@@ -170,7 +170,26 @@ describe("Event Registration Tests", () => {
 
         expect(second.statusCode).toBe(409);
     });
+    test("Concurrent registrations for capacity 1 should return one 201 and one 409", async () => {
+        db.prepare(`
+            UPDATE events SET capacity = 1
+            WHERE eventId = ?
+        `).run(eventId);
 
+        const [first, second] = await Promise.all([
+            registerTicket(studentToken),
+            registerTicket(secondStudentToken)
+        ]);
+
+        const statuses = [first.statusCode, second.statusCode].sort((a, b) => a - b);
+        expect(statuses).toEqual([201, 409]);
+
+        const countRow = db.prepare(`
+            SELECT COUNT(*) AS cnt FROM registrations
+            WHERE eventId = ? AND status = 'confirmed'
+        `).get(eventId);
+        expect(countRow.cnt).toBe(1);
+    });
     test("Duplicate registration should return 409", async () => {
         const first = await registerTicket();
         expect(first.statusCode).toBe(201);
@@ -317,6 +336,35 @@ describe("Ticket Verification Tests", () => {
         expect(attendance.studentId).toBe(studentId);
         expect(attendance.eventId).toBe(eventId);
         expect(attendance.verifyingOrganizerId).toBe(organizerId);
+    });
+
+    test("Another organizer should not be authorized to verify tickets for this event", async () => {
+        const otherOrganizerId = createUser(
+            "Other Organizer",
+            "other.organizer@example.com",
+            "organizer"
+        );
+        const otherOrganizerToken = createToken(otherOrganizerId, "organizer");
+
+        const registration = await registerTicket();
+        expect(registration.statusCode).toBe(201);
+
+        const res = await verifyTicket(
+            registration.body.qrToken,
+            otherOrganizerToken
+        );
+
+        expect(res.statusCode).toBe(403);
+
+        const ticket = db.prepare(`
+            SELECT status FROM tickets WHERE ticketId = ?
+        `).get(registration.body.ticketId);
+        expect(ticket.status).toBe("valid");
+
+        const attendance = db.prepare(`
+            SELECT * FROM attendance WHERE ticketId = ?
+        `).get(registration.body.ticketId);
+        expect(attendance).toBeUndefined();
     });
 });
 
