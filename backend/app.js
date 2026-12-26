@@ -32,6 +32,11 @@ app.use("/api/v1/users", userRoutes);
 app.use("/api/v1/events", eventRoutes);
 app.use("/api/v1/tickets", ticketRoutes);
 
+const publicDir = path.join(__dirname, "public");
+if (fs.existsSync(publicDir)) {
+  app.use("/ui", express.static(publicDir));
+}
+
 if (swaggerUi && YAML) {
   const swaggerPath = path.join(__dirname, "..", "openapi.yaml");
   if (fs.existsSync(swaggerPath)) {
