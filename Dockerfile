@@ -2,12 +2,16 @@ FROM node:22-alpine
 
 WORKDIR /app/backend
 
-COPY openapi.yaml /app/openapi.yaml
+COPY --chown=node:node openapi.yaml /app/openapi.yaml
+COPY --chown=node:node backend/package*.json ./
 
-COPY backend/package*.json ./
-RUN npm ci --omit=dev || npm install --omit=dev
+RUN chown node:node /app/backend
 
-COPY backend/ .
+USER node
+
+RUN npm ci --omit=dev --ignore-scripts
+
+COPY --chown=node:node backend/ .
 
 ENV NODE_ENV=production
 ENV PORT=3000
