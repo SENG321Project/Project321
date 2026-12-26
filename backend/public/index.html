@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CampusEvent - Web Interface</title>
+  <link rel="stylesheet" href="/ui/styles.css">
+  <script src="/ui/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <h1>CampusEvent</h1>
+        <span id="health-badge" class="badge badge-neutral">Checking API...</span>
+      </div>
+      <div class="topbar-actions">
+        <a class="btn btn-ghost btn-sm" href="/api-docs" target="_blank" rel="noopener noreferrer">Swagger UI</a>
+        <span id="session-info" class="session-pill">Guest</span>
+        <button id="logout-btn" class="btn btn-outline btn-sm" type="button" hidden>Log out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <div id="status-banner" class="banner" role="status" aria-live="polite" hidden></div>
+
+    <nav class="tabs" aria-label="CampusEvent sections">
+      <button class="tab-btn active" type="button" data-tab="events">Events</button>
+      <button class="tab-btn" type="button" data-tab="ticket">QR Ticket</button>
+      <button class="tab-btn" type="button" data-tab="manage">Manage Events</button>
+      <button class="tab-btn" type="button" data-tab="verify">Verify QR</button>
+      <button class="tab-btn" type="button" data-tab="account">Account</button>
+    </nav>
+
+    <section id="tab-events" class="tab-panel">
+      <div class="card">
+        <form id="search-form" class="search-bar">
+          <label class="sr-only" for="search-input">Search events</label>
+          <input id="search-input" type="text" placeholder="Search by title, description, or category...">
+          <button class="btn btn-primary" type="submit">Search</button>
+          <button id="clear-search-btn" class="btn btn-outline" type="button">Clear</button>
+        </form>
+        <p id="events-count" class="muted small"></p>
+      </div>
+
+      <div id="event-detail-card" class="card detail-card" hidden>
+        <div class="detail-header">
+          <h2 id="detail-title">Event Details</h2>
+          <button id="detail-close-btn" class="btn btn-ghost btn-sm" type="button">Close</button>
+        </div>
+        <div id="detail-meta" class="meta-grid"></div>
+        <p id="detail-description" class="detail-desc"></p>
+        <div class="detail-actions">
+          <div id="register-student-row" class="inline-field" hidden>
+            <label for="target-student-id">Student ID (optional)</label>
+            <input id="target-student-id" type="number" min="1" step="1" placeholder="Defaults to your ID">
+          </div>
+          <button id="register-ticket-btn" class="btn btn-primary" type="button">Register &amp; Get QR Ticket</button>
+        </div>
+      </div>
+
+      <div id="events-list" class="events-grid"></div>
+    </section>
+
+    <section id="tab-ticket" class="tab-panel" hidden>
+      <div class="card">
+        <h2>My Generated QR Ticket</h2>
+        <p id="ticket-empty" class="muted">No ticket generated in this session yet. Open an event in the Events tab and click Register &amp; Get QR Ticket.</p>
+        <div id="ticket-result" class="ticket-layout" hidden>
+          <div class="qr-box">
+            <img id="qr-image" alt="Generated QR ticket image">
+          </div>
+          <div class="ticket-info">
+            <div id="ticket-meta" class="meta-grid"></div>
+            <div class="token-box">
+              <span class="label">QR Token</span>
+              <code id="qr-token-value"></code>
+            </div>
+            <div class="btn-row">
+              <button id="copy-token-btn" class="btn btn-outline" type="button">Copy Token</button>
+              <button id="send-to-verify-btn" class="btn btn-primary" type="button" hidden>Send to Verify QR</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-manage" class="tab-panel" hidden>
+      <div class="card">
+        <p id="manage-role-note" class="muted"></p>
+        <form id="event-form" class="form-stack" hidden>
+          <h2 id="event-form-heading">Create Event</h2>
+          <input id="edit-event-id" type="hidden">
+          <div class="form-grid">
+            <div class="field">
+              <label for="event-title">Title *</label>
+              <input id="event-title" type="text" required>
+            </div>
+            <div class="field">
+              <label for="event-category">Category (optional)</label>
+              <input id="event-category" type="text" placeholder="e.g. Workshop, Seminar">
+            </div>
+            <div class="field field-full">
+              <label for="event-description">Description *</label>
+              <textarea id="event-description" rows="3" required></textarea>
+            </div>
+            <div class="field">
+              <label for="event-location">Location *</label>
+              <input id="event-location" type="text" required>
+            </div>
+            <div class="field">
+              <label for="event-capacity">Capacity *</label>
+              <input id="event-capacity" type="number" min="1" step="1" required>
+            </div>
+            <div class="field">
+              <label for="event-date">Date *</label>
+              <input id="event-date" type="date" required>
+            </div>
+            <div class="field">
+              <label for="event-time">Start Time *</label>
+              <input id="event-time" type="time" required>
+            </div>
+            <div class="field">
+              <label for="event-end-time">End Time (optional)</label>
+              <input id="event-end-time" type="time">
+            </div>
+          </div>
+          <div class="btn-row">
+            <button id="event-submit-btn" class="btn btn-primary" type="submit">Create Event</button>
+            <button id="event-cancel-edit-btn" class="btn btn-outline" type="button" hidden>Cancel Edit</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section id="tab-verify" class="tab-panel" hidden>
+      <div class="card">
+        <h2>Verify QR Ticket &amp; Record Attendance</h2>
+        <p id="verify-role-note" class="muted"></p>
+        <form id="verify-form" class="form-stack">
+          <div class="field">
+            <label for="verify-token">QR Token *</label>
+            <input id="verify-token" type="text" placeholder="Paste UUID qrToken here" required>
+          </div>
+          <div class="btn-row">
+            <button id="verify-submit-btn" class="btn btn-primary" type="submit">Verify Ticket</button>
+          </div>
+        </form>
+        <div id="verify-result" class="result-box" hidden></div>
+      </div>
+    </section>
+
+    <section id="tab-account" class="tab-panel" hidden>
+      <div id="auth-forms" class="auth-grid">
+        <div class="card">
+          <h2>Sign In</h2>
+          <form id="login-form" class="form-stack">
+            <div class="field">
+              <label for="login-email">Email</label>
+              <input id="login-email" type="email" autocomplete="username" required>
+            </div>
+            <div class="field">
+              <label for="login-password">Password</label>
+              <input id="login-password" type="password" autocomplete="current-password" required>
+            </div>
+            <button class="btn btn-primary" type="submit">Sign In</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Create Student Account</h2>
+          <form id="register-form" class="form-stack">
+            <div class="field">
+              <label for="reg-name">Full Name</label>
+              <input id="reg-name" type="text" autocomplete="name" required>
+            </div>
+            <div class="field">
+              <label for="reg-email">Email</label>
+              <input id="reg-email" type="email" autocomplete="email" required>
+            </div>
+            <div class="field">
+              <label for="reg-password">Password (min. 8 characters)</label>
+              <input id="reg-password" type="password" minlength="8" autocomplete="new-password" required>
+            </div>
+            <button class="btn btn-outline" type="submit">Register</button>
+          </form>
+        </div>
+      </div>
+
+      <div id="profile-card" class="card" hidden>
+        <h2>Current Profile</h2>
+        <div id="profile-details" class="meta-grid"></div>
+        <div class="btn-row">
+          <button id="refresh-profile-btn" class="btn btn-outline" type="button">Refresh Profile</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
