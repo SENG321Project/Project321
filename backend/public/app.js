@@ -539,11 +539,11 @@
   el.logoutBtn.addEventListener("click", handleLogout);
   el.searchForm.addEventListener("submit", (e) => {
     e.preventDefault();
-    loadEvents(el.searchInput.value);
+    void loadEvents(el.searchInput.value);
   });
   el.clearSearchBtn.addEventListener("click", () => {
     el.searchInput.value = "";
-    loadEvents("");
+    void loadEvents("");
   });
   el.detailCloseBtn.addEventListener("click", () => {
     el.detailCard.hidden = true;
@@ -567,7 +567,10 @@
     showBanner("Profile refreshed.", "info");
   });
 
-  checkHealth();
-  restoreSession();
-  loadEvents("");
+  void checkHealth();
+  restoreSession().catch(() => {
+    currentUser = null;
+    renderSession();
+  });
+  void loadEvents("");
 })();
