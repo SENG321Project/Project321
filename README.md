@@ -17,7 +17,7 @@ CampusEvent is a Dockerized Node.js/Express REST API platform backed by SQLite (
 | Minimal Web Interface (`/ui`) | `http://localhost:3000/ui` | `https://project321-1.onrender.com/ui` |
 | Swagger UI (`/api-docs`) | `http://localhost:3000/api-docs` | `https://project321-1.onrender.com/api-docs` |
 
-> **Note:** On Render's free tier, the first request after inactivity may take ~50 seconds to wake up the service. The `/ui` endpoint becomes available in production once `develop` is merged into `main` and deployed.
+> **Note:** On Render's free tier, the first request after inactivity may take ~50 seconds to wake up the service. See [`CampusEvent_Deployment_Information.pdf`](./CampusEvent_Deployment_Information.pdf) and [`CampusEvent_Docker_Instructions.pdf`](./CampusEvent_Docker_Instructions.pdf) for local Docker deployment details.
 
 ---
 
@@ -170,11 +170,11 @@ As documented in [`CampusEvent_Final_Test_Report.pdf`](./CampusEvent_Final_Test_
 ### GitHub Actions CI (`.github/workflows/ci.yml`)
 Triggered on every push and pull request targeting `main` and `develop`:
 1. **`validate-deliverables`:** Verifies required root files (`CONTRIBUTIONS.md`, `openapi.yaml`, `backend/`, `Dockerfile`, `docker-compose.yml`, `.dockerignore`, `sonar-project.properties`).
-2. **`backend-tests`:** Sets up Node.js `22`, installs dependencies (`npm ci || npm install`), and runs `npm test -- --coverage` with a minimum `50%` global line coverage threshold.
+2. **`backend-tests`:** Sets up Node.js `22`, installs dependencies (`npm ci --ignore-scripts`), and runs `npm test -- --coverage` with a minimum `50%` global line coverage threshold.
 3. **`docker-build`:** Runs after both previous jobs succeed and executes `docker build -t campusevent:ci .`.
 
 ### SonarQube Cloud
-Configured via [`sonar-project.properties`](./sonar-project.properties) (`sonar.projectKey=SENG321Project_Project321`, LCOV input `backend/coverage/lcov.info`). Note that the current SonarQube Cloud plan does not include branch analysis for PR branches targeting `develop`; PR-level issues identified during `/ui` review (PR `#69`) were resolved before merging.
+Configured via [`sonar-project.properties`](./sonar-project.properties) (`sonar.projectKey=SENG321Project_Project321`, LCOV input `backend/coverage/lcov.info`). Release-blocking security warnings in `.github/workflows/ci.yml` and `Dockerfile` (`npm ci --ignore-scripts` and non-root `USER node`) were resolved before merging `develop` into `main` (PR `#71`).
 
 ---
 
@@ -182,24 +182,26 @@ Configured via [`sonar-project.properties`](./sonar-project.properties) (`sonar.
 
 ```text
 Project321/
-├── .github/workflows/ci.yml        # GitHub Actions CI pipeline
+├── .github/workflows/ci.yml                 # GitHub Actions CI pipeline
 ├── backend/
-│   ├── app.js                      # Express app, routes, /ui static hosting & Swagger UI
-│   ├── server.js                   # Server entrypoint
-│   ├── package.json                # Dependencies & scripts
-│   ├── database/                   # SQLite connection & seed.js
-│   ├── middleware/                 # JWT authentication & role authorization
-│   ├── public/                     # Minimal web UI (index.html, styles.css, app.js)
-│   ├── routes/                     # auth.js, users.js, events.js, tickets.js
-│   └── tests/                      # Unit, integration & Docker E2E tests
-├── Dockerfile                      # Production container image (node:22-alpine)
-├── docker-compose.yml              # Local container & SQLite volume setup
-├── .dockerignore                   # Docker build exclusions
-├── sonar-project.properties        # SonarQube Cloud configuration
-├── openapi.yaml                    # OpenAPI 3.0.3 spec (Swagger UI)
-├── CONTRIBUTIONS.md                # Sprint 1–4 individual contributions
-├── README.md                       # Project documentation
-└── *.pdf / *.md                    # Sprint 1–4 deliverables & reports
+│   ├── app.js                               # Express app, routes, /ui static hosting & Swagger UI
+│   ├── server.js                            # Server entrypoint
+│   ├── package.json                         # Dependencies & scripts
+│   ├── database/                            # SQLite connection & seed.js
+│   ├── middleware/                          # JWT authentication & role authorization
+│   ├── public/                              # Minimal web UI (index.html, styles.css, app.js)
+│   ├── routes/                              # auth.js, users.js, events.js, tickets.js
+│   └── tests/                               # Unit, integration & Docker E2E tests
+├── Dockerfile                               # Production container image (node:22-alpine, USER node)
+├── docker-compose.yml                       # Local container & SQLite volume setup
+├── .dockerignore                            # Docker build exclusions
+├── sonar-project.properties                 # SonarQube Cloud configuration
+├── openapi.yaml                             # OpenAPI 3.0.3 spec (Swagger UI)
+├── CampusEvent_Docker_Instructions.pdf      # Docker configuration & running guide
+├── CampusEvent_Deployment_Information.pdf   # Deployment status & verification info
+├── CONTRIBUTIONS.md                         # Sprint 1–4 individual contributions
+├── README.md                                # Project documentation
+└── *.pdf / *.md                             # Sprint 1–4 deliverables & reports
 ```
 
 ---
@@ -241,12 +243,14 @@ Detailed sprint-by-sprint traceability is maintained in [`CONTRIBUTIONS.md`](./C
 | Sprint 4 | Final Team Responsibilities | [`CampusEvent_Final_Team_Responsibilities.pdf`](./CampusEvent_Final_Team_Responsibilities.pdf) |
 | Sprint 4 | Final Architecture Diagrams (C4 & UML) | [`CampusEvent_Final_Architecture_Diagrams.pdf`](./CampusEvent_Final_Architecture_Diagrams.pdf) |
 | Sprint 4 | Final Test Report | [`CampusEvent_Final_Test_Report.pdf`](./CampusEvent_Final_Test_Report.pdf) |
+| Sprint 4 | Docker Configuration & Running Instructions | [`CampusEvent_Docker_Instructions.pdf`](./CampusEvent_Docker_Instructions.pdf) |
+| Sprint 4 | Deployment Information | [`CampusEvent_Deployment_Information.pdf`](./CampusEvent_Deployment_Information.pdf) |
 | Sprint 4 | OpenAPI 3.0.3 Specification | [`openapi.yaml`](./openapi.yaml) |
 | All Sprints | Individual Contributions | [`CONTRIBUTIONS.md`](./CONTRIBUTIONS.md) |
 
 ### Traceability Links
 - **Issues:** [All Issues](https://github.com/SENG321Project/Project321/issues?q=is%3Aissue) · [#53 (Architecture & DB Persistence)](https://github.com/SENG321Project/Project321/issues/53) · [#56 (E2E Tests & Final Report)](https://github.com/SENG321Project/Project321/issues/56)
-- **Pull Requests:** [All Pull Requests](https://github.com/SENG321Project/Project321/pulls?q=is%3Apr) · [#58](https://github.com/SENG321Project/Project321/pull/58) · [#59](https://github.com/SENG321Project/Project321/pull/59) · [#61](https://github.com/SENG321Project/Project321/pull/61) · [#62](https://github.com/SENG321Project/Project321/pull/62) · [#63](https://github.com/SENG321Project/Project321/pull/63) · [#66](https://github.com/SENG321Project/Project321/pull/66) · [#67](https://github.com/SENG321Project/Project321/pull/67) · [#68](https://github.com/SENG321Project/Project321/pull/68) · [#69](https://github.com/SENG321Project/Project321/pull/69)
+- **Pull Requests:** [All Pull Requests](https://github.com/SENG321Project/Project321/pulls?q=is%3Apr) · [#58](https://github.com/SENG321Project/Project321/pull/58) · [#59](https://github.com/SENG321Project/Project321/pull/59) · [#61](https://github.com/SENG321Project/Project321/pull/61) · [#62](https://github.com/SENG321Project/Project321/pull/62) · [#63](https://github.com/SENG321Project/Project321/pull/63) · [#66](https://github.com/SENG321Project/Project321/pull/66) · [#67](https://github.com/SENG321Project/Project321/pull/67) · [#68](https://github.com/SENG321Project/Project321/pull/68) · [#69](https://github.com/SENG321Project/Project321/pull/69) · [#71](https://github.com/SENG321Project/Project321/pull/71)
 - **CI/CD & Releases:** [GitHub Actions](https://github.com/SENG321Project/Project321/actions) · [Releases](https://github.com/SENG321Project/Project321/releases)
 
 ---
